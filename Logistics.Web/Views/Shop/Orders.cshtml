@@ -1,0 +1,115 @@
+@using Logistics.Web.Models
+@model List<CustomerOrder>
+@{
+    ViewData["Title"] = "Siparişlerim";
+    Layout = "_ShopLayout";
+}
+
+<div style="max-width:900px;margin:0 auto;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <h1 style="font-size:24px;font-weight:700;color:#0F1111;">📦 Siparişlerim</h1>
+        <a asp-controller="Shop" asp-action="Index"
+           style="color:#007185;font-size:14px;text-decoration:none;">← Alışverişe Devam Et</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div style="background:white;border-radius:12px;padding:60px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.06);">
+            <div style="font-size:72px;margin-bottom:16px;">📭</div>
+            <h2 style="font-size:22px;font-weight:700;color:#0F1111;margin-bottom:8px;">Henüz siparişiniz yok</h2>
+            <p style="color:#565959;margin-bottom:24px;">Alışveriş yaparak siparişlerinizi burada takip edebilirsiniz.</p>
+            <a asp-controller="Shop" asp-action="Index"
+               style="background:#FF9900;color:#111;padding:12px 32px;border-radius:20px;font-weight:700;text-decoration:none;font-size:15px;">
+                🛍️ Alışverişe Başla
+            </a>
+        </div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            // Status color and icon
+            var (statusColor, statusBg, statusIcon) = order.Status switch {
+                "Beklemede"    => ("#856404", "#fff3cd", "⏳"),
+                "Hazırlanıyor" => ("#0c63e4", "#cfe2ff", "🔄"),
+                "Kargoya Verildi"=> ("#0f5132", "#d1e7dd", "🚚"),
+                "Teslim Edildi"  => ("#007600", "#d4edda", "✅"),
+                "İptal Edildi"  => ("#842029", "#f8d7da", "❌"),
+                _            => ("#565959", "#f0f0f0", "📦")
+            };
+            var statusLabel = order.Status;
+
+            <div style="background:white;border-radius:12px;margin-bottom:16px;box-shadow:0 1px 6px rgba(0,0,0,.06);overflow:hidden;">
+                <!-- Order Header -->
+                <div style="background:#f7f7f7;border-bottom:1px solid #eee;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div style="display:flex;gap:24px;align-items:center;">
+                        <div>
+                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Sipariş No</div>
+                            <div style="font-weight:700;font-size:14px;color:#0F1111;">@order.OrderNumber</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Tarih</div>
+                            <div style="font-size:14px;font-weight:500;">@order.OrderDate.ToString("dd MMM yyyy, HH:mm")</div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Toplam</div>
+                            <div style="font-weight:700;font-size:16px;color:#B12704;">₺@order.TotalAmount.ToString("N2")</div>
+                        </div>
+                    </div>
+                    <span style="background:@statusBg;color:@statusColor;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700;">
+                        @statusIcon @statusLabel
+                    </span>
+                </div>
+
+                <!-- Order Body -->
+                <div style="padding:16px 20px;">
+                    <!-- Items -->
+                    <div style="font-size:14px;color:#0F1111;margin-bottom:12px;">
+                        <span style="color:#565959;">Ürünler (@order.ItemCount adet):</span><br/>
+                        <span style="font-weight:500;">@order.ItemsSummary</span>
+                    </div>
+
+                    <!-- Progress bar (State Pattern visualization) -->
+                    <div style="margin:12px 0 8px;">
+                        <div style="display:flex;align-items:center;gap:0;position:relative;">
+                            @{
+                                var steps    = new[] { "Beklemede", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi" };
+                                var statuses = new[] { "Beklemede", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi" };
+                                var current  = Array.IndexOf(statuses, order.Status);
+                                if (current < 0) current = order.Status == "İptal Edildi" ? -2 : 0;
+                            }
+                            @for (int i = 0; i < steps.Length; i++)
+                            {
+                                var isDone   = i <= current && current >= 0;
+                                var isActive = i == current;
+                                <div style="flex:1;text-align:center;position:relative;">
+                                    <div style="width:28px;height:28px;border-radius:50%;margin:0 auto;background:@(isDone?"#FF9900":"#e0e0e0");display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:@(isDone?"#111":"#aaa");@(isActive?"box-shadow:0 0 0 3px #FEBD69;":"")">
+                                        @(isDone ? "✓" : (i + 1).ToString())
+                                    </div>
+                                    <div style="font-size:10px;margin-top:4px;color:@(isDone?"#131921":"#aaa");font-weight:@(isActive?"700":"400");">@steps[i]</div>
+                                </div>
+                                @if (i < steps.Length - 1)
+                                {
+                                    <div style="flex:1;height:3px;background:@(i<current && current>=0?"#FF9900":"#e0e0e0");margin-top:-14px;"></div>
+                                }
+                            }
+                            @if (order.Status == "İptal Edildi")
+                            {
+                                <div style="position:absolute;top:0;right:0;background:#f8d7da;color:#842029;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;">❌ İptal Edildi</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div style="padding:10px 20px;background:#fafafa;border-top:1px solid #f0f0f0;display:flex;gap:12px;align-items:center;">
+                    <a asp-controller="Shop" asp-action="Index"
+                       style="color:#007185;font-size:13px;font-weight:600;text-decoration:none;">🔁 Tekrar Sipariş Ver</a>
+                    <span style="color:#ddd;">|</span>
+                    <span style="font-size:12px;color:#aaa;">State Deseni ile durum yönetimi ✓</span>
+                </div>
+            </div>
+        }
+    }
+</div>

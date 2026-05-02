@@ -1,0 +1,47 @@
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@{
+    ViewData["Title"] = "Erişim Reddedildi";
+    Layout = null;
+    var session = HttpContextAccessor.HttpContext?.Session;
+    var role = session?.GetString("UserRole") ?? "";
+    var name = session?.GetString("UserName") ?? "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Erişim Reddedildi - Lojistik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #131921; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .box { background: white; border-radius: 12px; padding: 48px; text-align: center; max-width: 480px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+        .icon { font-size: 72px; margin-bottom: 16px; }
+        h1 { font-size: 26px; font-weight: 700; color: #0F1111; margin-bottom: 8px; }
+        p { color: #565959; font-size: 15px; margin-bottom: 16px; }
+        .badge-role { background: #fff3cd; color: #856404; padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; display: inline-block; margin-bottom: 20px; }
+        .btn { display: inline-block; padding: 10px 24px; border-radius: 20px; font-weight: 700; text-decoration: none; margin: 4px; font-size: 14px; }
+        .btn-home { background: #FF9900; color: #111; border: 1px solid #C7921E; }
+        .btn-login { background: white; color: #0F1111; border: 1px solid #888; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="icon">🚫</div>
+        <h1>Erişim Reddedildi</h1>
+        <p>Bu sayfayı görüntülemek için gerekli yetkiye sahip değilsiniz.</p>
+
+        @if (!string.IsNullOrEmpty(role))
+        {
+            <div class="badge-role">👤 @name — @role</div>
+            <p style="font-size:13px;color:#B12704;">Bu rol için bu sayfaya erişim yetkisi bulunmuyor.</p>
+        }
+
+        <div style="margin-top:20px;">
+            <a href="/Shop" class="btn btn-home">🏠 Mağazaya Dön</a>
+            <a href="/Account/Login" class="btn btn-login">🔑 Farklı Hesap</a>
+        </div>
+    </div>
+</body>
+</html>

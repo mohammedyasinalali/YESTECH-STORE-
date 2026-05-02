@@ -1,0 +1,52 @@
+@using Logistics.Web.Models
+@model CustomerOrder
+@{
+    ViewData["Title"] = "Siparişiniz Alındı!";
+    Layout = "_ShopLayout";
+}
+
+<div style="text-align:center;padding:60px 20px;max-width:620px;margin:0 auto;">
+    <div style="background:white;border-radius:16px;padding:48px;box-shadow:0 4px 20px rgba(0,0,0,.08);">
+        <div style="font-size:72px;margin-bottom:16px;animation:pop .4s ease;">✅</div>
+        <h1 style="font-size:26px;font-weight:700;color:#007600;margin-bottom:8px;">Siparişiniz Alındı!</h1>
+        <p style="font-size:15px;color:#565959;margin-bottom:24px;">Teşekkürler! Siparişiniz başarıyla oluşturuldu ve işleme alındı.</p>
+
+        <div style="background:#f7f9f7;border:1px solid #c3e6cb;border-radius:10px;padding:20px;text-align:left;margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px;">
+                <span style="color:#565959;">Sipariş No:</span>
+                <strong style="font-family:monospace;color:#131921;">@Model.OrderNumber</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px;">
+                <span style="color:#565959;">Toplam Tutar:</span>
+                <strong style="color:#B12704;">₺@Model.TotalAmount.ToString("N2")</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:14px;">
+                <span style="color:#565959;">Ürün Adedi:</span>
+                <span>@Model.ItemCount adet</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:14px;">
+                <span style="color:#565959;">Tahmini Teslimat:</span>
+                <strong>@DateTime.Now.AddDays(2).ToString("dd MMMM yyyy")</strong>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a asp-controller="Shop" asp-action="Orders"
+               style="background:#131921;color:white;padding:12px 24px;border-radius:20px;font-weight:700;text-decoration:none;font-size:14px;">
+                📦 Siparişimi Takip Et
+            </a>
+            <a asp-controller="Shop" asp-action="Index"
+               style="background:#FF9900;color:#111;padding:12px 24px;border-radius:20px;font-weight:700;text-decoration:none;font-size:14px;">
+                🛍️ Alışverişe Devam
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes pop {
+        0%   { transform: scale(0); opacity: 0; }
+        70%  { transform: scale(1.2); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>

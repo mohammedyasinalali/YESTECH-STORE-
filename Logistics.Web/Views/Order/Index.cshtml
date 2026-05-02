@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Sipariş Yönetimi — State Deseni";
+    Layout = "_DashboardLayout";
+    ViewBag.AdminName = "Demo";
+}
+
+<div style="background:white;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:24px;">
+    <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;">
+        <div style="font-size:40px;">📦</div>
+        <div>
+            <h2 style="font-weight:700;font-size:20px;margin:0;">Sipariş Yaşam Döngüsü — State Deseni</h2>
+            <p style="color:#565959;font-size:13px;margin:4px 0 0;">
+                <strong>State Pattern:</strong> Her sipariş durumu ayrı bir sınıf → if/else karmaşası yok.
+                Geçersiz geçişler otomatik engellenir.
+            </p>
+        </div>
+    </div>
+
+    @if (ViewBag.Order != null)
+    {
+        var order = ViewBag.Order as dynamic;
+        var status = ViewBag.CurrentStatus as string ?? "Pending";
+        var history = ViewBag.History as List<string> ?? new List<string>();
+
+        // Status badge colors
+        var (sc, sb) = status switch {
+            "Approved"  => ("#0f5132", "#d1e7dd"),
+            "Preparing" => ("#0c63e4", "#cfe2ff"),
+            "Shipped"   => ("#6f42c1", "#e8d5fb"),
+            "Delivered" => ("#007600", "#d4edda"),
+            "Cancelled" => ("#842029", "#f8d7da"),
+            "Returned"  => ("#6c757d", "#e9ecef"),
+            _           => ("#856404", "#fff3cd")
+        };
+
+        <div style="background:#131921;border-radius:10px;padding:20px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <div>
+                    <span style="color:#aaa;font-size:12px;">Sipariş</span>
+                    <div style="color:white;font-weight:700;font-size:18px;">@ViewBag.OrderLabel</div>
+                </div>
+                <span style="background:@sb;color:@sc;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;">
+                    @status
+                </span>
+            </div>
+
+            @if (history.Any())
+            {
+                <div style="background:#1d2a38;border-radius:8px;padding:12px;margin-bottom:16px;">
+                    <div style="color:#FF9900;font-size:11px;font-weight:700;margin-bottom:8px;">📜 Durum Geçmişi:</div>
+                    @for (int i = 0; i < history.Count; i++)
+                    {
+                        <div style="color:#ccc;font-size:12px;font-family:monospace;padding:3px 0;">
+                            @(i+1). → @history[i]
+                        </div>
+                    }
+                </div>
+            }
+
+            <div style="color:#aaa;font-size:12px;margin-bottom:12px;">⚡ Kullanılabilir İşlemler:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="approve" />
+                    <button type="submit" style="background:#198754;color:white;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">✅ Onayla</button>
+                </form>
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="prepare" />
+                    <button type="submit" style="background:#0dcaf0;color:#111;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">🔄 Hazırla</button>
+                </form>
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="ship" />
+                    <button type="submit" style="background:#FF9900;color:#111;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">🚚 Kargoya Ver</button>
+                </form>
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="deliver" />
+                    <button type="submit" style="background:#6f42c1;color:white;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">🎉 Teslim Et</button>
+                </form>
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="cancel" />
+                    <button type="submit" style="background:#dc3545;color:white;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">❌ İptal Et</button>
+                </form>
+                <form asp-action="DoAction" method="post" style="display:inline;">
+                    <input type="hidden" name="orderId" value="@ViewBag.OrderId" />
+                    <input type="hidden" name="action" value="return" />
+                    <button type="submit" style="background:#6c757d;color:white;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;">↩️ İade Et</button>
+                </form>
+                <form asp-action="Index" method="get" style="display:inline;">
+                    <button type="submit" style="background:transparent;color:#aaa;border:1px solid #3d4a5c;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;">🔁 Yeni Sipariş</button>
+                </form>
+            </div>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger"><strong>⚠️</strong> @ViewBag.Error</div>
+    }
+
+    <div style="background:#fff3cd;border-radius:8px;padding:12px;font-size:13px;color:#856404;">
+        <strong>💡 İpucu:</strong> Sipariş "Kargoda" durumundayken "İptal Et" butonuna basın — State Deseni bunu engelleyecek ve anlamlı bir hata gösterecektir.
+    </div>
+</div>
+
+<!-- State Pattern Explanation -->
+<div style="background:white;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.06);">
+    <h4 style="font-weight:700;margin-bottom:16px;">📐 State Deseni — Nasıl Çalışır?</h4>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div style="background:#f8f9fa;border-radius:8px;padding:16px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#131921;">❌ State Deseni Olmadan:</div>
+                <code style="font-size:12px;color:#B12704;">
+                    if (status == "Pending") {<br/>
+                    &nbsp;&nbsp;if (action == "cancel") ...<br/>
+                    } else if (status == "Shipped") {<br/>
+                    &nbsp;&nbsp;if (action == "cancel") // ERROR!<br/>
+                    } // Karmaşık if-else zinciri
+                </code>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div style="background:#d1e7dd;border-radius:8px;padding:16px;">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#0f5132;">✅ State Deseni İle:</div>
+                <code style="font-size:12px;color:#0f5132;">
+                    class ShippedState : IOrderState {<br/>
+                    &nbsp;&nbsp;void Cancel() => throw Exception;<br/>
+                    &nbsp;&nbsp;// Kendi kuralını bilir!<br/>
+                    }<br/>
+                    context.CurrentState.Cancel();
+                </code>
+            </div>
+        </div>
+    </div>
+</div>

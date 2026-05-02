@@ -1,0 +1,130 @@
+@using Logistics.Web.Enums
+@using Logistics.Web.Models
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_DashboardLayout";
+    var users    = ViewBag.Users    as List<AppUser>    ?? new();
+    var products = ViewBag.Products as List<Product>    ?? new();
+}
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#FF9900;">
+            <div class="stat-icon">👥</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalUsers</div>
+                <div class="stat-label">Toplam Kullanıcı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#007600;">
+            <div class="stat-icon">📦</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalProducts</div>
+                <div class="stat-label">Toplam Ürün</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#007185;">
+            <div class="stat-icon">🏪</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalSellers</div>
+                <div class="stat-label">Satıcı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#B12704;">
+            <div class="stat-icon">🛒</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalCustomers</div>
+                <div class="stat-label">Müşteri</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="data-table mb-4">
+    <div style="background:#232F3E;color:white;padding:14px 20px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center;">
+        <span>👥 Kullanıcı Yönetimi</span>
+        <span style="font-size:12px;color:#aaa;">Toplam @users.Count kullanıcı</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>#</th><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Şifre</th><th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in users)
+                {
+                    <tr>
+                        <td>@user.Id</td>
+                        <td><strong>@user.FullName</strong> @if (!string.IsNullOrEmpty(user.ShopName)) { <small class="text-muted">(@user.ShopName)</small> }</td>
+                        <td style="font-size:12px;color:#6c757d;">@user.Email</td>
+                        <td>
+                            <span class="role-badge role-@user.Role">@user.Role</span>
+                        </td>
+                        <td style="font-size:12px;font-family:monospace;color:#6c757d;">@user.Password</td>
+                        <td>
+                            <form asp-action="ChangeRole" method="post" class="d-inline">
+                                <input type="hidden" name="userId" value="@user.Id" />
+                                <select name="role" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+                                    @foreach (var r in Enum.GetValues<UserRole>())
+                                    {
+                                        <option value="@r" selected="@(r == user.Role)">@r</option>
+                                    }
+                                </select>
+                            </form>
+                            @if (user.Role != UserRole.Admin)
+                            {
+                                <form asp-action="DeleteUser" method="post" class="d-inline ms-2" onsubmit="return confirm('Silmek emin misiniz?')">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">🗑️</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="data-table">
+    <div style="background:#232F3E;color:white;padding:14px 20px;font-weight:700;font-size:15px;">
+        📦 Tüm Ürünler
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>#</th><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Satıcı</th><th>Öne Çıkan</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in products)
+                {
+                    <tr>
+                        <td>@p.Id</td>
+                        <td>
+                            <span style="font-size:20px;">@p.ImageEmoji</span>
+                            <strong>@p.Name</strong>
+                        </td>
+                        <td><small>@(p.Category?.Name ?? "-")</small></td>
+                        <td style="color:#B12704;font-weight:700;">₺@p.Price.ToString("N2")</td>
+                        <td>
+                            <span class="badge @(p.StockQuantity > 10 ? "bg-success" : p.StockQuantity > 0 ? "bg-warning text-dark" : "bg-danger")">@p.StockQuantity</span>
+                        </td>
+                        <td style="font-size:12px;">@(p.Seller?.ShopName ?? p.Seller?.FullName ?? "-")</td>
+                        <td>@(p.IsFeatured ? "⭐" : "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

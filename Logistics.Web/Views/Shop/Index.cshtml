@@ -1,0 +1,98 @@
+@using Logistics.Web.Models
+@model List<Product>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    Layout = "_ShopLayout";
+
+    var featured    = ViewBag.FeaturedProducts   as List<Product> ?? new List<Product>();
+    var bestSellers = ViewBag.BestSellerProducts as List<Product> ?? new List<Product>();
+    var search      = ViewBag.SearchQuery as string ?? "";
+    var selCat      = ViewBag.SelectedCat;
+    var sortQuery   = Context.Request.Query["sort"].ToString();
+    var catQuery    = selCat != null ? $"&categoryId={selCat}" : "";
+}
+
+@* ── HERO BANNER ── *@
+<div class="hero-banner">
+    <div class="hero-title">Akıllı <span>Tedarik</span> ve Lojistik<br/>Pazaryeri</div>
+    <p style="color:#ccc;font-size:15px;margin:12px 0 24px;">Milyonlarca ürün, hızlı teslimat, güvenli ödeme.</p>
+    <a asp-controller="Shop" asp-action="Index" class="btn-hero">Alışverişe Başla 🛒</a>
+</div>
+
+@* ── CATEGORY BUBBLES ── *@
+@if (ViewBag.Categories is List<Category> categories)
+{
+    <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:16px;margin-bottom:24px;">
+        @foreach (var cat in categories)
+        {
+            var isActive = selCat?.ToString() == cat.Id.ToString();
+            <a href="?categoryId=@cat.Id" style="text-decoration:none;text-align:center;min-width:80px;">
+                <div style="width:70px;height:70px;border-radius:50%;background:white;border:2px solid @(isActive ? "#FF9900" : "#eee");display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.1);">@cat.Icon</div>
+                <small style="display:block;margin-top:6px;font-size:11px;color:#0F1111;font-weight:500;">@cat.Name</small>
+            </a>
+        }
+    </div>
+}
+
+@* ── FEATURED PRODUCTS ── *@
+@if (featured.Any() && selCat == null && string.IsNullOrEmpty(search))
+{
+    <div class="section-title">⭐ Öne Çıkan Ürünler</div>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-3 mb-4">
+        @foreach (var p in featured) { @await Html.PartialAsync("_ProductCard", p) }
+    </div>
+}
+
+@* ── BEST SELLERS ── *@
+@if (bestSellers.Any() && selCat == null && string.IsNullOrEmpty(search))
+{
+    <div class="section-title">🔥 En Çok Satanlar</div>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-3 mb-4">
+        @foreach (var p in bestSellers) { @await Html.PartialAsync("_ProductCard", p) }
+    </div>
+}
+
+@* ── ALL / FILTERED PRODUCTS ── *@
+<div class="row g-3">
+    <!-- Filter Sidebar -->
+    <div class="col-md-2">
+        <div class="filter-card">
+            <div class="filter-title">Sırala</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+                <a href="?sort=rating@catQuery"     class="btn btn-sm @(sortQuery=="rating"    ?"btn-warning":"btn-outline-secondary")">⭐ En İyi Puan</a>
+                <a href="?sort=price_asc@catQuery"  class="btn btn-sm @(sortQuery=="price_asc" ?"btn-warning":"btn-outline-secondary")">💰 Ucuz → Pahalı</a>
+                <a href="?sort=price_desc@catQuery" class="btn btn-sm @(sortQuery=="price_desc"?"btn-warning":"btn-outline-secondary")">💎 Pahalı → Ucuz</a>
+            </div>
+        </div>
+        <div class="filter-card">
+            <div class="filter-title">Kategoriler</div>
+            <a href="/Shop" style="display:block;font-size:13px;color:@(selCat==null?"#FF9900":"#007185");text-decoration:none;padding:4px 0;">🏠 Tümü</a>
+            @if (ViewBag.Categories is List<Category> cats2)
+            {
+                @foreach (var cat in cats2)
+                {
+                    <a href="?categoryId=@cat.Id" style="display:block;font-size:13px;color:@(selCat?.ToString()==cat.Id.ToString()?"#FF9900":"#007185");text-decoration:none;padding:4px 0;">@cat.Icon @cat.Name</a>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="col-md-10">
+        @if (!string.IsNullOrEmpty(search))
+        {
+            <p style="font-size:15px;"><strong>@Model.Count</strong> sonuç: "<em>@search</em>"</p>
+        }
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            @foreach (var p in Model) { @await Html.PartialAsync("_ProductCard", p) }
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <div style="font-size:60px;">😕</div>
+                <h4>Ürün bulunamadı</h4>
+                <a asp-controller="Shop" asp-action="Index" class="btn btn-warning mt-3">Tüm Ürünlere Dön</a>
+            </div>
+        }
+    </div>
+</div>

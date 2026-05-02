@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Lojistik Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+        body { background: #f0f2f5; margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 240px;
+            background: #131921;
+            min-height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        .sidebar-logo {
+            padding: 20px 16px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            border-bottom: 1px solid #2d3a4a;
+        }
+        .sidebar-logo span { color: #FF9900; }
+        .sidebar-user {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #2d3a4a;
+        }
+        .user-avatar {
+            width: 40px; height: 40px;
+            background: #FF9900;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 700; color: #111;
+        }
+        .user-info small { color: #aaa; font-size: 11px; display: block; }
+        .user-info strong { color: white; font-size: 13px; }
+        .nav-section { padding: 12px 0; }
+        .nav-label { color: #6c757d; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 8px 16px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: #ccc; text-decoration: none; font-size: 13px; transition: all .2s; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,153,0,.15); color: #FF9900; border-right: 3px solid #FF9900; }
+        .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+        /* ── MAIN CONTENT ── */
+        .main-content { margin-left: 240px; flex: 1; }
+        .topbar {
+            background: white;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+            position: sticky; top: 0; z-index: 99;
+        }
+        .topbar-title { font-size: 18px; font-weight: 700; color: #0F1111; }
+        .topbar-actions { display: flex; gap: 8px; align-items: center; }
+        .page-body { padding: 24px; }
+
+        /* ── STAT CARDS ── */
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 6px rgba(0,0,0,.06);
+            border-left: 4px solid;
+        }
+        .stat-icon { font-size: 36px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #0F1111; }
+        .stat-label { font-size: 13px; color: #6c757d; }
+
+        /* ── TABLE ── */
+        .data-table { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+        .data-table .table { margin: 0; }
+        .data-table .table th { background: #131921; color: white; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+        .data-table .table td { vertical-align: middle; font-size: 13px; }
+
+        /* ── ROLE BADGE ── */
+        .role-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .role-Admin    { background: #fff3cd; color: #856404; }
+        .role-Seller   { background: #d1e7dd; color: #0f5132; }
+        .role-Customer { background: #cfe2ff; color: #084298; }
+        .role-WarehouseWorker { background: #f8d7da; color: #842029; }
+
+        /* ── BUTTONS ── */
+        .btn-amazon { background: #FF9900; border: 1px solid #C7921E; color: #111; font-weight: 600; }
+        .btn-amazon:hover { background: #FEBD69; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">🚚 Loji<span>stik</span> Panel</div>
+        <div class="sidebar-user">
+            <div class="user-avatar">@(ViewBag.AdminName?.ToString()?[0] ?? ViewBag.SellerName?.ToString()?[0] ?? 'U')</div>
+            <div class="user-info">
+                <small>@Context.Session.GetString("UserRole")</small>
+                <strong>@(ViewBag.AdminName ?? ViewBag.SellerName ?? "Kullanıcı")</strong>
+            </div>
+        </div>
+
+        @{
+            var role = Context.Session.GetString("UserRole");
+        }
+
+        <div class="nav-section">
+            @if (role == "Admin")
+            {
+                <div class="nav-label">Yönetim</div>
+                <a class="nav-item" asp-controller="Admin" asp-action="Dashboard">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a class="nav-item" asp-controller="Admin" asp-action="Dashboard">
+                    <span class="nav-icon">👥</span> Kullanıcılar
+                </a>
+                <a class="nav-item" asp-controller="Admin" asp-action="Dashboard">
+                    <span class="nav-icon">📦</span> Tüm Ürünler
+                </a>
+            }
+
+            @if (role == "Seller" || role == "Admin")
+            {
+                <div class="nav-label">Satıcı</div>
+                <a class="nav-item" asp-controller="Seller" asp-action="Dashboard">
+                    <span class="nav-icon">🏪</span> Mağazam
+                </a>
+                <a class="nav-item" asp-controller="Seller" asp-action="Dashboard">
+                    <span class="nav-icon">📋</span> Ürünlerim
+                </a>
+                <a class="nav-item" asp-controller="Seller" asp-action="Orders">
+                    <span class="nav-icon">📦</span> Gelen Siparişler
+                </a>
+            }
+
+            <div class="nav-label">Tasarım Desenleri</div>
+            <a class="nav-item" asp-controller="Home" asp-action="Index">
+                <span class="nav-icon">🔧</span> Singleton + Factory
+            </a>
+            <a class="nav-item" asp-controller="Order" asp-action="Index">
+                <span class="nav-icon">📦</span> State Pattern
+            </a>
+            <a class="nav-item" asp-controller="Inventory" asp-action="Index">
+                <span class="nav-icon">🏭</span> Observer + Composite
+            </a>
+            <a class="nav-item" asp-controller="Payment" asp-action="Index">
+                <span class="nav-icon">💳</span> Strategy + Decorator
+            </a>
+
+            <div class="nav-label">Hesap</div>
+            <a class="nav-item" asp-controller="Shop" asp-action="Index">
+                <span class="nav-icon">🛍️</span> Mağazaya Dön
+            </a>
+            <a class="nav-item" asp-controller="Account" asp-action="Logout">
+                <span class="nav-icon">🚪</span> Çıkış Yap
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="topbar-title">@ViewData["Title"]</div>
+            <div class="topbar-actions">
+                <span class="badge bg-warning text-dark">@Context.Session.GetString("UserRole")</span>
+                <a asp-controller="Shop" asp-action="Index" class="btn btn-sm btn-outline-secondary">🛍️ Mağaza</a>
+                <a asp-controller="Account" asp-action="Logout" class="btn btn-sm btn-outline-danger">Çıkış</a>
+            </div>
+        </div>
+        <div class="page-body">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

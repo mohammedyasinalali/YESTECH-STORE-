@@ -1,0 +1,148 @@
+@using Logistics.Web.Models
+@model List<Product>
+@{
+    ViewData["Title"] = "Satıcı Paneli — " + ViewBag.ShopName;
+    Layout = "_DashboardLayout";
+    var categories = ViewBag.Categories as List<Category> ?? new();
+}
+
+<!-- Shop Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#FF9900;">
+            <div class="stat-icon">📦</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalProducts</div>
+                <div class="stat-label">Ürün Sayısı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#007600;">
+            <div class="stat-icon">🏪</div>
+            <div>
+                <div class="stat-value">@ViewBag.TotalStock</div>
+                <div class="stat-label">Toplam Stok</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#007185;">
+            <div class="stat-icon">🔥</div>
+            <div>
+                <div class="stat-value">@ViewBag.BestSellerCount</div>
+                <div class="stat-label">En Çok Satan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="border-color:#B12704;">
+            <div class="stat-icon">💰</div>
+            <div>
+                <div class="stat-value">₺@(Model.Sum(p => p.Price * p.StockQuantity).ToString("N0"))</div>
+                <div class="stat-label">Stok Değeri</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Product Form -->
+<div style="background:white;border-radius:10px;padding:24px;margin-bottom:24px;box-shadow:0 1px 6px rgba(0,0,0,.06);">
+    <h5 style="font-weight:700;margin-bottom:16px;">➕ Yeni Ürün Ekle</h5>
+    <form asp-controller="Seller" asp-action="AddProduct" method="post">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <input name="name" class="form-control form-control-sm" placeholder="Ürün Adı *" required />
+            </div>
+            <div class="col-md-4">
+                <input name="description" class="form-control form-control-sm" placeholder="Açıklama" />
+            </div>
+            <div class="col-md-2">
+                <input name="price" type="number" step="0.01" class="form-control form-control-sm" placeholder="Fiyat ₺ *" required />
+            </div>
+            <div class="col-md-2">
+                <input name="originalPrice" type="number" step="0.01" class="form-control form-control-sm" placeholder="Önceki Fiyat ₺" />
+            </div>
+            <div class="col-md-2">
+                <input name="stockQuantity" type="number" class="form-control form-control-sm" placeholder="Stok *" required />
+            </div>
+            <div class="col-md-3">
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">Kategori Seç</option>
+                    @foreach (var c in categories)
+                    {
+                        <option value="@c.Id">@c.Icon @c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input name="imageEmoji" class="form-control form-control-sm" placeholder="Emoji (📦)" />
+            </div>
+            <div class="col-md-2">
+                <input name="imageBgColor" type="color" class="form-control form-control-sm form-control-color" value="#f0f2f2" title="Arka plan rengi" />
+            </div>
+            <div class="col-md-2 d-flex align-items-center">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="isFeatured" value="true" id="feat" />
+                    <label class="form-check-label" for="feat" style="font-size:13px;">⭐ Öne Çıkar</label>
+                </div>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-warning btn-sm w-100">Ekle</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- My Products Table -->
+<div class="data-table">
+    <div style="background:#232F3E;color:white;padding:14px 20px;font-weight:700;font-size:15px;">
+        🏪 @ViewBag.ShopName — Ürünlerim
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="text-center py-4 text-muted">Henüz ürün eklemediniz.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>İndirim</th><th>Stok</th><th>Puan</th><th>Öne Çıkan</th><th>İşlem</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span style="font-size:22px;">@p.ImageEmoji</span>
+                                <strong style="font-size:13px;">@p.Name</strong><br/>
+                                <small class="text-muted">@p.Description</small>
+                            </td>
+                            <td><small>@(p.Category?.Name ?? "-")</small></td>
+                            <td style="color:#B12704;font-weight:700;">₺@p.Price.ToString("N2")</td>
+                            <td>
+                                @if (p.OriginalPrice.HasValue)
+                                {
+                                    var disc = (int)((1 - p.Price / p.OriginalPrice.Value) * 100);
+                                    <span class="badge bg-danger">-%@disc</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(p.StockQuantity > 10 ? "bg-success" : p.StockQuantity > 0 ? "bg-warning text-dark" : "bg-danger")">@p.StockQuantity adet</span>
+                            </td>
+                            <td style="color:#FF9900;">@p.Rating.ToString("F1") ★ <small class="text-muted">(@p.ReviewCount)</small></td>
+                            <td>@(p.IsFeatured ? "⭐" : "-")</td>
+                            <td>
+                                <form asp-action="DeleteProduct" method="post" class="d-inline" onsubmit="return confirm('Silmek istiyor musunuz?')">
+                                    <input type="hidden" name="productId" value="@p.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">🗑️ Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,60 @@
+@using Logistics.Web.Models
+@model Product
+@{
+    if (Model == null) return;
+    var discount = Model.OriginalPrice.HasValue
+        ? (int)((1 - Model.Price / Model.OriginalPrice.Value) * 100)
+        : 0;
+}
+<div class="col" id="product-@Model.Id">
+    <div class="product-card" style="display:flex;flex-direction:column;height:100%;">
+        <!-- Clickable image/info area -->
+        <a href="/Shop/Product/@Model.Id" style="text-decoration:none;color:inherit;flex:1;display:flex;flex-direction:column;">
+            <div class="product-img" style="background:@(Model.ImageBgColor ?? "#f0f2f2");">
+                @if (Model.IsBestSeller) { <span class="badge-bestseller">EN ÇOK SATAN</span> }
+                @if (discount > 0) { <span class="badge-discount">-%@discount</span> }
+                @(Model.ImageEmoji ?? "📦")
+            </div>
+            <div class="product-info" style="flex:1;">
+                <p class="product-name">@Model.Name</p>
+                <div>
+                    @{ var stars = (int)Math.Floor(Model.Rating); }
+                    <span class="stars">@for (int i = 0; i < stars; i++) {<span>★</span>}@if ((Model.Rating - stars) >= 0.5) {<span>☆</span>}</span>
+                    <span class="review-count">(@Model.ReviewCount.ToString("N0"))</span>
+                </div>
+                <div class="mt-1">
+                    <span class="price-current">₺@Model.Price.ToString("N2")</span>
+                    @if (Model.OriginalPrice.HasValue)
+                    {
+                        <span class="price-original ms-2">₺@Model.OriginalPrice.Value.ToString("N2")</span>
+                    }
+                </div>
+                @if (Model.StockQuantity > 0) {
+                    <div class="price-badge">✓ Stokta var</div>
+                } else {
+                    <div style="color:#B12704;font-size:12px;">✗ Stokta yok</div>
+                }
+                @if (Model.Seller != null)
+                {
+                    <div style="font-size:11px;color:#6c757d;margin-top:3px;">🏪 @(Model.Seller.ShopName ?? Model.Seller.FullName)</div>
+                }
+            </div>
+        </a>
+
+        <!-- Add to cart button (form POST) -->
+        <div style="padding:0 12px 12px;">
+            @if (Model.StockQuantity > 0)
+            {
+                <form onsubmit="addToCartAjax(event, this)">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn-cart">🛒 Sepete Ekle</button>
+                </form>
+            }
+            else
+            {
+                <button class="btn-cart" disabled style="opacity:.5;cursor:not-allowed;">Stokta Yok</button>
+            }
+        </div>
+    </div>
+</div>

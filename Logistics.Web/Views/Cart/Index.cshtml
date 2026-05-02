@@ -1,0 +1,179 @@
+@using Logistics.Web.Models
+@model List<CartItem>
+@{
+    ViewData["Title"] = "Sepetim";
+    Layout = "_ShopLayout";
+    var total    = Model.Sum(c => c.LineTotal);
+    var shipping = total > 500 ? 0m : 29.90m;
+    var grand    = total + shipping;
+}
+
+@if (!Model.Any())
+{
+    <!-- Empty cart -->
+    <div style="text-align:center;padding:80px 20px;">
+        <div style="font-size:90px;margin-bottom:20px;">🛒</div>
+        <h2 style="font-size:26px;font-weight:700;color:#0F1111;margin-bottom:12px;">Sepetiniz Boş</h2>
+        <p style="color:#565959;font-size:15px;margin-bottom:28px;">Henüz sepetinize ürün eklemediniz.</p>
+        <a asp-controller="Shop" asp-action="Index" 
+           style="background:#FF9900;color:#111;padding:12px 32px;border-radius:6px;font-weight:700;text-decoration:none;font-size:15px;">
+            🛍️ Alışverişe Başla
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+
+        <!-- ── LEFT: Cart Items ── -->
+        <div class="col-lg-8">
+            <div style="background:white;border-radius:10px;padding:24px;box-shadow:0 1px 6px rgba(0,0,0,.06);">
+                <h1 style="font-size:22px;font-weight:700;color:#0F1111;border-bottom:1px solid #eee;padding-bottom:16px;margin-bottom:0;">
+                    🛒 Sepetim <span style="font-size:15px;font-weight:400;color:#565959;">(@Model.Sum(c=>c.Quantity) ürün)</span>
+                </h1>
+
+                @foreach (var item in Model)
+                {
+                    var itemDiscount = item.OriginalPrice.HasValue
+                        ? (int)((1 - item.Price / item.OriginalPrice.Value) * 100) : 0;
+
+                    <div style="display:flex;gap:20px;padding:20px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start;">
+
+                        <!-- Product Image -->
+                        <div style="width:110px;height:110px;border-radius:8px;background:@item.ImageBgColor;display:flex;align-items:center;justify-content:center;font-size:50px;flex-shrink:0;">
+                            @item.ImageEmoji
+                        </div>
+
+                        <!-- Product Info -->
+                        <div style="flex:1;">
+                            <div style="font-size:15px;font-weight:600;color:#0F1111;margin-bottom:4px;">@item.Name</div>
+
+                            @if (!string.IsNullOrEmpty(item.SellerName))
+                            {
+                                <div style="font-size:12px;color:#565959;margin-bottom:6px;">🏪 @item.SellerName</div>
+                            }
+
+                            <div style="color:#007600;font-size:13px;margin-bottom:8px;">✓ Stokta var — Yarın Teslimat</div>
+
+                            <!-- Qty + Remove -->
+                            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                <div style="display:flex;align-items:center;border:1px solid #d5d9d9;border-radius:8px;background:#f0f2f2;overflow:hidden;box-shadow:0 1px 2px rgba(15,17,17,.15);">
+                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="margin:0;">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                        <button type="submit" style="border:none;background:transparent;padding:4px 12px;font-size:16px;cursor:pointer;color:#0F1111;">-</button>
+                                    </form>
+                                    
+                                    <span style="background:white;padding:5px 16px;font-size:14px;font-weight:600;color:#0F1111;border-left:1px solid #d5d9d9;border-right:1px solid #d5d9d9;">@item.Quantity</span>
+                                    
+                                    <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" style="margin:0;">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                        <button type="submit" style="border:none;background:transparent;padding:4px 12px;font-size:16px;cursor:pointer;color:#0F1111;">+</button>
+                                    </form>
+                                </div>
+
+                                <span style="color:#d5d9d9;">|</span>
+
+                                <form asp-controller="Cart" asp-action="Remove" method="post" style="display:inline;">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <button type="submit" style="background:none;border:none;color:#007185;font-size:13px;cursor:pointer;padding:0;text-decoration:underline;">
+                                        Sil
+                                    </button>
+                                </form>
+
+                                <span style="color:#d5d9d9;">|</span>
+
+                                <a href="/Shop/Product/@item.ProductId" style="color:#007185;font-size:13px;">
+                                    Ürünü Gör
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Price -->
+                        <div style="text-align:right;flex-shrink:0;">
+                            <div style="font-size:20px;font-weight:700;color:#B12704;">
+                                ₺@item.LineTotal.ToString("N2")
+                            </div>
+                            <div style="font-size:12px;color:#565959;">
+                                ₺@item.Price.ToString("N2") × @item.Quantity
+                            </div>
+                            @if (itemDiscount > 0)
+                            {
+                                <div style="font-size:11px;color:#CC0C39;font-weight:600;">-%@itemDiscount indirim</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div style="text-align:right;padding-top:16px;font-size:17px;font-weight:600;color:#0F1111;">
+                    Ara Toplam (@Model.Sum(c=>c.Quantity) ürün):
+                    <span style="color:#B12704;font-size:20px;margin-left:8px;">₺@total.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── RIGHT: Order Summary ── -->
+        <div class="col-lg-4">
+            <div style="background:white;border-radius:10px;padding:24px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:76px;">
+                <h5 style="font-size:16px;font-weight:700;color:#0F1111;margin-bottom:16px;border-bottom:1px solid #eee;padding-bottom:12px;">
+                    📋 Sipariş Özeti
+                </h5>
+
+                <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;">
+                    <span style="color:#565959;">Ara Toplam</span>
+                    <span>₺@total.ToString("N2")</span>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;">
+                    <span style="color:#565959;">Kargo</span>
+                    @if (shipping == 0)
+                    {
+                        <span style="color:#007600;font-weight:600;">ÜCRETSİZ</span>
+                    }
+                    else
+                    {
+                        <span>₺@shipping.ToString("N2")</span>
+                    }
+                </div>
+
+                @if (shipping > 0)
+                {
+                    <div style="background:#FFF8E7;border:1px solid #F0C14B;border-radius:6px;padding:8px 12px;font-size:12px;color:#565959;margin-bottom:12px;">
+                        💡 <strong>₺@((500 - total).ToString("N2")) daha</strong> alışveriş yaparak ücretsiz kargo kazanın!
+                    </div>
+                }
+
+                <hr style="border-color:#eee;margin:12px 0;" />
+
+                <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-bottom:20px;">
+                    <span>Toplam</span>
+                    <span style="color:#B12704;">₺@grand.ToString("N2")</span>
+                </div>
+
+                <form asp-controller="Cart" asp-action="Checkout" method="post">
+                    <button type="submit" style="background:#FF9900;border:1px solid #C7921E;color:#111;width:100%;padding:12px;border-radius:20px;font-weight:700;font-size:15px;cursor:pointer;">
+                        ⚡ Siparişi Tamamla
+                    </button>
+                </form>
+
+                <div style="text-align:center;margin-top:12px;font-size:12px;color:#565959;">
+                    🔒 Güvenli alışveriş garantisi
+                </div>
+
+                <hr style="border-color:#eee;margin:16px 0;" />
+
+                <div style="font-size:12px;color:#565959;">
+                    <div style="margin-bottom:6px;">✅ Ücretsiz iade (30 gün)</div>
+                    <div style="margin-bottom:6px;">🚚 Hızlı ve güvenli teslimat</div>
+                    <div>💳 Tüm kartlarla ödeme</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div style="margin-top:32px;">
+        <a asp-controller="Shop" asp-action="Index" style="color:#007185;font-size:14px;">← Alışverişe Devam Et</a>
+    </div>
+}
