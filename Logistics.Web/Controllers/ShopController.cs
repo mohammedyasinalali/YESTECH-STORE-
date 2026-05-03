@@ -81,5 +81,21 @@ namespace Logistics.Web.Controllers
 
             return View(orders);
         }
+
+        public IActionResult OrderDetail(int id)
+        {
+            ViewBag.Categories = _db.Categories.ToList();
+            ViewBag.UserName   = AuthService.GetUserName(HttpContext.Session);
+            ViewBag.IsLoggedIn = AuthService.IsAuthenticated(HttpContext.Session);
+            ViewBag.UserRole   = AuthService.GetRole(HttpContext.Session);
+
+            var order = _db.CustomerOrders.FirstOrDefault(o => o.Id == id);
+            if (order == null) return NotFound();
+
+            // Fetch random products for recommendations
+            ViewBag.RecommendedProducts = _db.Products.Take(5).ToList();
+
+            return View(order);
+        }
     }
 }

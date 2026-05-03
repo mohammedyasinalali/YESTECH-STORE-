@@ -111,7 +111,7 @@ namespace Logistics.Web.Controllers
                     ItemsSummary = summary.Length > 200 ? summary.Substring(0, 197) + "..." : summary,
                     ItemCount = group.Sum(c => c.Quantity)
                 };
-
+                
                 // Deduct stock
                 foreach (var item in group)
                 {

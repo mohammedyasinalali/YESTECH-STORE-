@@ -5,111 +5,347 @@
     Layout = "_ShopLayout";
 }
 
-<div style="max-width:900px;margin:0 auto;">
+<style>
+    :root {
+        --ty-orange: #F27A1A; /* Trendyol Orange */
+    }
+    body { background-color: #f5f5f5; }
+    
+    .account-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        gap: 20px;
+        padding-top: 20px;
+    }
 
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
-        <h1 style="font-size:24px;font-weight:700;color:#0F1111;">📦 Siparişlerim</h1>
-        <a asp-controller="Shop" asp-action="Index"
-           style="color:#007185;font-size:14px;text-decoration:none;">← Alışverişe Devam Et</a>
+    /* Sidebar */   
+    .account-sidebar {
+        width: 250px;
+        flex-shrink: 0;
+    }
+    .user-profile-card {
+        border: 1px solid #e2e2e2;
+        border-radius: 6px;
+        background: white;
+        padding: 16px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    .sidebar-menu {
+        border: 1px solid #e2e2e2;
+        border-radius: 6px;
+        background: white;
+        overflow: hidden;
+    }
+    .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        color: #333;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.2s;
+    }
+    .sidebar-menu a:hover { background: #fafafa; }
+    .sidebar-menu a.active {
+        color: var(--ty-orange);
+        background: #fff8f0;
+        border-left: 3px solid var(--ty-orange);
+    }
+    
+    /* Main Content */
+    .account-content {
+        flex: 1;
+    }
+    .page-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+    }
+
+    /* Order Card */
+    .order-card {
+        border: 1px solid #e2e2e2;
+        border-radius: 6px;
+        background: white;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .order-header {
+        background: #fafafa;
+        border-bottom: 1px solid #e2e2e2;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .order-header-info {
+        display: flex;
+        gap: 40px;
+    }
+    .info-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .info-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 4px;
+    }
+    .info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+    .total-value {
+        color: var(--ty-orange);
+        font-size: 16px;
+    }
+    .btn-details {
+        background: var(--ty-orange);
+        color: white;
+        border: none;
+        padding: 8px 24px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    .btn-details:hover {
+        background: #e68a00;
+        color: white;
+    }
+
+    /* Order Body */
+    .order-body {
+        padding: 20px;
+    }
+    .order-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+    .status-delivered { color: #008f39; }
+    .status-processing { color: var(--ty-orange); }
+    .status-cancelled { color: #d9534f; }
+    .status-pending { color: #856404; }
+
+    .order-items-preview {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .item-box-icon {
+        width: 60px;
+        height: 60px;
+        border: 1px solid #e2e2e2;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        background: #fafafa;
+    }
+    .item-details {
+        flex: 1;
+    }
+    .item-summary-text {
+        font-size: 13px;
+        color: #333;
+        line-height: 1.5;
+    }
+    
+    .btn-evaluate {
+        background: white;
+        color: var(--ty-orange);
+        border: 1px solid var(--ty-orange);
+        padding: 6px 16px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .btn-evaluate:hover {
+        background: #fff8f0;
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .filter-tab {
+        border: 1px solid #d5d5d5;
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #555;
+        text-decoration: none;
+        background: white;
+        transition: all 0.2s;
+    }
+    .filter-tab:hover {
+        border-color: #999;
+        color: #333;
+    }
+    .filter-tab.active {
+        border-color: var(--ty-orange);
+        color: var(--ty-orange);
+    }
+
+</style>
+
+<div class="account-container">
+    
+    <!-- Sidebar -->
+    <div class="account-sidebar">
+        <div class="user-profile-card">
+            <div style="font-size:40px; margin-bottom:10px;">👤</div>
+            <div style="font-weight:600; font-size:15px; color:#333;">@Context.Session.GetString("UserName")</div>
+            <div style="font-size:12px; color:#888; margin-top:4px;">@Context.Session.GetString("UserRole")</div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="/Shop/Orders" class="active">📦 Tüm Siparişlerim</a>
+            <a href="#" onclick="showToast('Değerlendirmeler bölümü yakında eklenecektir!'); return false;">⭐ Değerlendirmelerim</a>
+            <a href="#" onclick="showToast('Satıcı Mesajları bölümü yakında eklenecektir!'); return false;">💬 Satıcı Mesajlarım</a>
+            <a href="/Shop" >🔁 Tekrar Satın Al</a>
+            <div style="height:1px; background:#f0f0f0;"></div>
+            <a href="#" onclick="showToast('Şu an aktif indirim kuponunuz bulunmuyor.'); return false;">🎟️ İndirim Kuponlarım</a>
+            <a href="#" onclick="showToast('Kullanıcı Bilgileri bölümü yapım aşamasındadır.'); return false;">⚙️ Kullanıcı Bilgilerim</a>
+        </div>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div style="background:white;border-radius:12px;padding:60px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.06);">
-            <div style="font-size:72px;margin-bottom:16px;">📭</div>
-            <h2 style="font-size:22px;font-weight:700;color:#0F1111;margin-bottom:8px;">Henüz siparişiniz yok</h2>
-            <p style="color:#565959;margin-bottom:24px;">Alışveriş yaparak siparişlerinizi burada takip edebilirsiniz.</p>
-            <a asp-controller="Shop" asp-action="Index"
-               style="background:#FF9900;color:#111;padding:12px 32px;border-radius:20px;font-weight:700;text-decoration:none;font-size:15px;">
-                🛍️ Alışverişe Başla
-            </a>
+    <!-- Main Content -->
+    <div class="account-content">
+        <h2 class="page-title">Siparişlerim</h2>
+        
+        <div class="filter-tabs">
+            <a href="#" class="filter-tab active" data-filter="all">Tümü</a>
+            <a href="#" class="filter-tab" data-filter="ongoing">Devam Edenler</a>
+            <a href="#" class="filter-tab" data-filter="cancelled">İptaller</a>
+            <a href="#" class="filter-tab" data-filter="returned">İadeler</a>
         </div>
-    }
-    else
-    {
-        @foreach (var order in Model)
+        
+        @if (!Model.Any())
         {
-            // Status color and icon
-            var (statusColor, statusBg, statusIcon) = order.Status switch {
-                "Beklemede"    => ("#856404", "#fff3cd", "⏳"),
-                "Hazırlanıyor" => ("#0c63e4", "#cfe2ff", "🔄"),
-                "Kargoya Verildi"=> ("#0f5132", "#d1e7dd", "🚚"),
-                "Teslim Edildi"  => ("#007600", "#d4edda", "✅"),
-                "İptal Edildi"  => ("#842029", "#f8d7da", "❌"),
-                _            => ("#565959", "#f0f0f0", "📦")
-            };
-            var statusLabel = order.Status;
-
-            <div style="background:white;border-radius:12px;margin-bottom:16px;box-shadow:0 1px 6px rgba(0,0,0,.06);overflow:hidden;">
-                <!-- Order Header -->
-                <div style="background:#f7f7f7;border-bottom:1px solid #eee;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                    <div style="display:flex;gap:24px;align-items:center;">
-                        <div>
-                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Sipariş No</div>
-                            <div style="font-weight:700;font-size:14px;color:#0F1111;">@order.OrderNumber</div>
-                        </div>
-                        <div>
-                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Tarih</div>
-                            <div style="font-size:14px;font-weight:500;">@order.OrderDate.ToString("dd MMM yyyy, HH:mm")</div>
-                        </div>
-                        <div>
-                            <div style="font-size:11px;color:#565959;text-transform:uppercase;letter-spacing:.5px;">Toplam</div>
-                            <div style="font-weight:700;font-size:16px;color:#B12704;">₺@order.TotalAmount.ToString("N2")</div>
-                        </div>
-                    </div>
-                    <span style="background:@statusBg;color:@statusColor;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700;">
-                        @statusIcon @statusLabel
-                    </span>
-                </div>
-
-                <!-- Order Body -->
-                <div style="padding:16px 20px;">
-                    <!-- Items -->
-                    <div style="font-size:14px;color:#0F1111;margin-bottom:12px;">
-                        <span style="color:#565959;">Ürünler (@order.ItemCount adet):</span><br/>
-                        <span style="font-weight:500;">@order.ItemsSummary</span>
-                    </div>
-
-                    <!-- Progress bar (State Pattern visualization) -->
-                    <div style="margin:12px 0 8px;">
-                        <div style="display:flex;align-items:center;gap:0;position:relative;">
-                            @{
-                                var steps    = new[] { "Beklemede", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi" };
-                                var statuses = new[] { "Beklemede", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi" };
-                                var current  = Array.IndexOf(statuses, order.Status);
-                                if (current < 0) current = order.Status == "İptal Edildi" ? -2 : 0;
-                            }
-                            @for (int i = 0; i < steps.Length; i++)
-                            {
-                                var isDone   = i <= current && current >= 0;
-                                var isActive = i == current;
-                                <div style="flex:1;text-align:center;position:relative;">
-                                    <div style="width:28px;height:28px;border-radius:50%;margin:0 auto;background:@(isDone?"#FF9900":"#e0e0e0");display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:@(isDone?"#111":"#aaa");@(isActive?"box-shadow:0 0 0 3px #FEBD69;":"")">
-                                        @(isDone ? "✓" : (i + 1).ToString())
-                                    </div>
-                                    <div style="font-size:10px;margin-top:4px;color:@(isDone?"#131921":"#aaa");font-weight:@(isActive?"700":"400");">@steps[i]</div>
-                                </div>
-                                @if (i < steps.Length - 1)
-                                {
-                                    <div style="flex:1;height:3px;background:@(i<current && current>=0?"#FF9900":"#e0e0e0");margin-top:-14px;"></div>
-                                }
-                            }
-                            @if (order.Status == "İptal Edildi")
-                            {
-                                <div style="position:absolute;top:0;right:0;background:#f8d7da;color:#842029;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;">❌ İptal Edildi</div>
-                            }
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Footer -->
-                <div style="padding:10px 20px;background:#fafafa;border-top:1px solid #f0f0f0;display:flex;gap:12px;align-items:center;">
-                    <a asp-controller="Shop" asp-action="Index"
-                       style="color:#007185;font-size:13px;font-weight:600;text-decoration:none;">🔁 Tekrar Sipariş Ver</a>
-                    <span style="color:#ddd;">|</span>
-                    <span style="font-size:12px;color:#aaa;">State Deseni ile durum yönetimi ✓</span>
-                </div>
+            <div style="background:white;border:1px solid #e2e2e2;border-radius:6px;padding:60px;text-align:center;">
+                <div style="font-size:60px;margin-bottom:16px;">📭</div>
+                <h3 style="font-size:18px;font-weight:600;color:#333;margin-bottom:8px;">Henüz siparişiniz bulunmamaktadır.</h3>
+                <p style="color:#666;font-size:14px;margin-bottom:20px;">Sipariş verdiğiniz ürünler burada listelenecektir.</p>
+                <a asp-controller="Shop" asp-action="Index" class="btn-details">Alışverişe Başla</a>
             </div>
         }
-    }
+        else
+        {
+            @foreach (var order in Model)
+            {
+                <div class="order-card" data-status="@order.Status">
+                    <!-- Header -->
+                    <div class="order-header">
+                        <div class="order-header-info">
+                            <div class="info-group">
+                                <span class="info-label">Sipariş Tarihi</span>
+                                <span class="info-value">@order.OrderDate.ToString("dd MMMM yyyy")</span>
+                            </div>
+                            <div class="info-group">
+                                <span class="info-label">Sipariş Özeti</span>
+                                <span class="info-value">1 Teslimat, @order.ItemCount Ürün</span>
+                            </div>
+                            <div class="info-group">
+                                <span class="info-label">Alıcı</span>
+                                <span class="info-value">@order.CustomerName</span>
+                            </div>
+                            <div class="info-group">
+                                <span class="info-label">Toplam</span>
+                                <span class="info-value total-value">@order.TotalAmount.ToString("N2") TL</span>
+                            </div>
+                        </div>
+                        <a href="/Shop/OrderDetail/@order.Id" class="btn-details">Detaylar</a>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="order-body">
+                        @{
+                            string statusClass = "status-pending";
+                            string statusIcon = "⏳";
+                            string statusText = "Siparişiniz alındı, bekliyor";
+
+                            if (order.Status == "Hazırlanıyor") { statusClass = "status-processing"; statusIcon = "📦"; statusText = "Siparişiniz hazırlanıyor"; }
+                            else if (order.Status == "Kargoya Verildi") { statusClass = "status-processing"; statusIcon = "🚚"; statusText = "Siparişiniz kargoya verildi"; }
+                            else if (order.Status == "Teslim Edildi") { statusClass = "status-delivered"; statusIcon = "✅"; statusText = "Teslim edildi"; }
+                            else if (order.Status == "İptal Edildi") { statusClass = "status-cancelled"; statusIcon = "❌"; statusText = "İptal edildi"; }
+                        }
+
+                        <div class="order-status @statusClass">
+                            @statusIcon @statusText
+                        </div>
+
+                        <div class="order-items-preview">
+                            <div class="item-box-icon">
+                                🎁
+                            </div>
+                            <div class="item-details">
+                                <div class="item-summary-text">
+                                    @order.ItemsSummary
+                                </div>
+                            </div>
+                            <div>
+                                @if (order.Status == "Teslim Edildi")
+                                {
+                                    <button class="btn-evaluate" onclick="showToast('Bu ürünü değerlendirme özelliği çok yakında!');">Değerlendir</button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll(".filter-tab");
+        const cards = document.querySelectorAll(".order-card");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", function (e) {
+                e.preventDefault();
+                
+                // Active class
+                tabs.forEach(t => t.classList.remove("active"));
+                this.classList.add("active");
+
+                const filter = this.getAttribute("data-filter");
+
+                cards.forEach(card => {
+                    const status = card.getAttribute("data-status");
+                    
+                    if (filter === "all") {
+                        card.style.display = "block";
+                    } else if (filter === "ongoing" && (status === "Beklemede" || status === "Hazırlanıyor" || status === "Kargoya Verildi")) {
+                        card.style.display = "block";
+                    } else if (filter === "cancelled" && status === "İptal Edildi") {
+                        card.style.display = "block";
+                    } else if (filter === "returned" && status === "İade Edildi") {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+            });
+        });
+    });
+</script>
